@@ -5,13 +5,26 @@ SQLite database layer for storing and querying prediction history.
 from __future__ import annotations
 
 import json
+import os
+import shutil
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = BASE_DIR / "database" / "predictions.db"
+BUNDLED_DB_PATH = BASE_DIR / "database" / "predictions.db"
+
+# On Vercel Serverless Functions the deployment bundle is read-only; copy the seeded DB to /tmp.
+if os.environ.get("VERCEL"):
+    DB_PATH = Path("/tmp/predictions.db")
+    if not DB_PATH.exists() and BUNDLED_DB_PATH.exists():
+        try:
+            shutil.copyfile(BUNDLED_DB_PATH, DB_PATH)
+        except OSError:
+            pass
+else:
+    DB_PATH = BUNDLED_DB_PATH
 
 
 def get_connection(db_path: Path = DB_PATH) -> sqlite3.Connection:
