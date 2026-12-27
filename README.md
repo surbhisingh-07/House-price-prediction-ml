@@ -1,6 +1,12 @@
 # HousePrice AI — Smart Property Price Prediction System
 
+- **Live Website:** https://houseprice-ai-ml.vercel.app
+- **Live API Docs:** https://houseprice-ai-ml.vercel.app/api/health
+- **GitHub Repository:** https://github.com/surbhisingh-07/House-price-prediction-ml
+
 A full-stack, hackathon-ready real estate valuation platform powered by a **from-scratch NumPy Linear Regression (Batch Gradient Descent)** model trained on the real **Kaggle Bengaluru House Price Dataset** (`Bengaluru_House_Data.csv`, 13,320 residential listings priced in Indian Rupees ₹).
+
+> **Note on Serverless Deployment:** When hosted on Vercel (Vercel Services, Beta), the Vite frontend and FastAPI Python backend deploy together under one domain, and the seeded SQLite database runs from `/tmp/predictions.db` (ephemeral across cold starts).
 
 ---
 
