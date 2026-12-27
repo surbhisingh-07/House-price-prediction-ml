@@ -1,0 +1,2982 @@
+{
+  "model_name": "NumPy Linear Regression (Batch Gradient Descent)",
+  "algorithm": "Multiple Linear Regression with L2 Regularization (From Scratch in NumPy)",
+  "dataset": {
+    "name": "Kaggle Bengaluru House Price Dataset",
+    "file": "Bengaluru_House_Data.csv",
+    "currency": "INR (\u20b9 Lakhs)",
+    "city": "Bengaluru, Karnataka, India",
+    "raw_rows": 13320,
+    "cleaned_rows": 12431,
+    "train_rows": 9277,
+    "test_rows": 2487,
+    "n_features_encoded": 193,
+    "n_locations": 184,
+    "reference_location": "Other",
+    "reference_area_type": "Super built-up Area",
+    "preprocessing_log": {
+      "raw_rows": 13320,
+      "raw_columns": [
+        "area_type",
+        "availability",
+        "location",
+        "size",
+        "society",
+        "total_sqft",
+        "bath",
+        "balcony",
+        "price"
+      ],
+      "missing_values_raw": {
+        "area_type": 0,
+        "availability": 0,
+        "location": 1,
+        "size": 16,
+        "society": 5502,
+        "total_sqft": 0,
+        "bath": 73,
+        "balcony": 609,
+        "price": 0
+      },
+      "steps": [
+        {
+          "step": "Drop rows missing location, size, total_sqft, or price",
+          "removed": 17,
+          "remaining": 13303
+        },
+        {
+          "step": "Parse BHK integer and normalize total_sqft (ranges & land units)",
+          "removed": 4,
+          "remaining": 13299
+        },
+        {
+          "step": "Remove implausible area-to-BHK ratios (<300 sqft/BHK or >15,000 sqft)",
+          "removed": 768,
+          "remaining": 12531
+        },
+        {
+          "step": "Remove anomalous bathroom counts (bath > bhk + 2)",
+          "removed": 9,
+          "remaining": 12522
+        },
+        {
+          "step": "Remove extreme price-per-sqft entry errors (< \u20b91,500 or > \u20b925,000 / sq.ft.)",
+          "removed": 91,
+          "remaining": 12431
+        },
+        {
+          "step": "Remove per-location price/sqft outliers (>1.5\u03c3) on TRAIN split only",
+          "removed": 667,
+          "remaining": 9277
+        }
+      ],
+      "after_base_cleaning_rows": 12431,
+      "train_rows": 9277,
+      "test_rows": 2487
+    },
+    "feature_bounds": {
+      "total_sqft": {
+        "min": 300.0,
+        "max": 14000.0,
+        "median": 1288.0,
+        "p5": 740.0,
+        "p95": 3056.8
+      },
+      "bhk": {
+        "min": 1.0,
+        "max": 16.0,
+        "median": 2.0,
+        "p5": 1.0,
+        "p95": 4.0
+      },
+      "bath": {
+        "min": 1.0,
+        "max": 16.0,
+        "median": 2.0,
+        "p5": 1.0,
+        "p95": 4.0
+      },
+      "balcony": {
+        "min": 0.0,
+        "max": 3.0,
+        "median": 2.0,
+        "p5": 0.0,
+        "p95": 3.0
+      },
+      "price_lakhs": {
+        "min": 9.0,
+        "max": 2340.0,
+        "median": 68.0,
+        "mean": 97.58
+      }
+    },
+    "adapted_features_note": "To keep predictions strictly grounded in real data with zero invented coefficients, the model uses the exact verified features present in Bengaluru_House_Data.csv: location, total_sqft, bhk (bedrooms), bath (bathrooms), balcony, area_type, is_ready_to_move (from availability), and has_society (from named society column). Fields not recorded in this dataset (floors, property age, parking spaces, nearby facilities score) are intentionally excluded rather than fabricated."
+  },
+  "hyperparameters": {
+    "learning_rate": 0.25,
+    "n_iterations": 8000,
+    "converged_at": 8000,
+    "l2_penalty": 2.0,
+    "bias_lakhs": 108.2919,
+    "scaling": "Z-score Standardization (NumPy, fit on train only)",
+    "cost_function": "Mean Squared Error (MSE) + optional L2 Ridge penalty",
+    "train_test_split": "80% train / 20% test (seed=42, zero leakage)"
+  },
+  "train_metrics": {
+    "mae": 27.9251,
+    "mse": 3674.1169,
+    "rmse": 60.6145,
+    "r2": 0.6811,
+    "mape": 30.13
+  },
+  "test_metrics": {
+    "mae": 31.6406,
+    "mse": 3999.7901,
+    "rmse": 63.2439,
+    "r2": 0.6927,
+    "mape": 32.28
+  },
+  "error_summary": {
+    "within_15_pct": 35.3,
+    "within_25_pct": 54.1,
+    "median_abs_error_lakhs": 17.05,
+    "std_residual_lakhs": 63.22,
+    "mae_inr": 3164060.0,
+    "rmse_inr": 6324390.0
+  },
+  "model_comparison": [
+    {
+      "name": "NumPy Linear Regression (Main)",
+      "library": "From Scratch (NumPy)",
+      "is_main": true,
+      "mae": 31.6406,
+      "mse": 3999.7901,
+      "rmse": 63.2439,
+      "r2": 0.6927,
+      "mape": 32.28
+    },
+    {
+      "name": "OLS Linear Regression",
+      "library": "scikit-learn (Benchmark)",
+      "is_main": false,
+      "mae": 32.2628,
+      "mse": 4017.4515,
+      "rmse": 63.3834,
+      "r2": 0.6913,
+      "mape": 33.61
+    },
+    {
+      "name": "Ridge Regression (\u03b1=2.0)",
+      "library": "scikit-learn (Benchmark)",
+      "is_main": false,
+      "mae": 31.7912,
+      "mse": 4002.4622,
+      "rmse": 63.265,
+      "r2": 0.6924,
+      "mape": 32.6
+    },
+    {
+      "name": "Random Forest (80 trees)",
+      "library": "scikit-learn (Benchmark)",
+      "is_main": false,
+      "mae": 29.0583,
+      "mse": 4199.155,
+      "rmse": 64.8009,
+      "r2": 0.6773,
+      "mape": 25.78
+    }
+  ],
+  "core_coefficients": [
+    {
+      "feature": "total_sqft",
+      "label": "Property Area (sq. ft.)",
+      "weight": 87.9455,
+      "abs_weight": 87.9455,
+      "type": "numeric"
+    },
+    {
+      "feature": "area_type::Plot Area",
+      "label": "Independent Plot Area",
+      "weight": 47.7362,
+      "abs_weight": 47.7362,
+      "type": "area_type"
+    },
+    {
+      "feature": "bhk",
+      "label": "Bedrooms (BHK)",
+      "weight": -16.8257,
+      "abs_weight": 16.8257,
+      "type": "numeric"
+    },
+    {
+      "feature": "area_type::Built-up Area",
+      "label": "Built-up Area Type",
+      "weight": -5.6696,
+      "abs_weight": 5.6696,
+      "type": "area_type"
+    },
+    {
+      "feature": "area_type::Carpet Area",
+      "label": "Carpet Area Type",
+      "weight": 4.4544,
+      "abs_weight": 4.4544,
+      "type": "area_type"
+    },
+    {
+      "feature": "bath",
+      "label": "Bathrooms",
+      "weight": 4.4499,
+      "abs_weight": 4.4499,
+      "type": "numeric"
+    },
+    {
+      "feature": "has_society",
+      "label": "Named Gated Society",
+      "weight": 1.7962,
+      "abs_weight": 1.7962,
+      "type": "numeric"
+    },
+    {
+      "feature": "is_ready_to_move",
+      "label": "Ready to Move Status",
+      "weight": -1.1597,
+      "abs_weight": 1.1597,
+      "type": "numeric"
+    },
+    {
+      "feature": "balcony",
+      "label": "Balconies",
+      "weight": -0.9186,
+      "abs_weight": 0.9186,
+      "type": "numeric"
+    }
+  ],
+  "top_positive_locations": [
+    {
+      "feature": "location::Benson Town",
+      "label": "Location: Benson Town",
+      "weight": 122.8283,
+      "abs_weight": 122.8283,
+      "type": "location",
+      "location": "Benson Town"
+    },
+    {
+      "feature": "location::Rajaji Nagar",
+      "label": "Location: Rajaji Nagar",
+      "weight": 118.6142,
+      "abs_weight": 118.6142,
+      "type": "location",
+      "location": "Rajaji Nagar"
+    },
+    {
+      "feature": "location::Malleshwaram",
+      "label": "Location: Malleshwaram",
+      "weight": 73.6033,
+      "abs_weight": 73.6033,
+      "type": "location",
+      "location": "Malleshwaram"
+    },
+    {
+      "feature": "location::Cooke Town",
+      "label": "Location: Cooke Town",
+      "weight": 55.1904,
+      "abs_weight": 55.1904,
+      "type": "location",
+      "location": "Cooke Town"
+    },
+    {
+      "feature": "location::Indira Nagar",
+      "label": "Location: Indira Nagar",
+      "weight": 51.4648,
+      "abs_weight": 51.4648,
+      "type": "location",
+      "location": "Indira Nagar"
+    },
+    {
+      "feature": "location::Koramangala",
+      "label": "Location: Koramangala",
+      "weight": 47.4412,
+      "abs_weight": 47.4412,
+      "type": "location",
+      "location": "Koramangala"
+    },
+    {
+      "feature": "location::Basavangudi",
+      "label": "Location: Basavangudi",
+      "weight": 42.4209,
+      "abs_weight": 42.4209,
+      "type": "location",
+      "location": "Basavangudi"
+    },
+    {
+      "feature": "location::Frazer Town",
+      "label": "Location: Frazer Town",
+      "weight": 32.7909,
+      "abs_weight": 32.7909,
+      "type": "location",
+      "location": "Frazer Town"
+    },
+    {
+      "feature": "location::Hebbal Kempapura",
+      "label": "Location: Hebbal Kempapura",
+      "weight": 25.6677,
+      "abs_weight": 25.6677,
+      "type": "location",
+      "location": "Hebbal Kempapura"
+    },
+    {
+      "feature": "location::Domlur",
+      "label": "Location: Domlur",
+      "weight": 24.2418,
+      "abs_weight": 24.2418,
+      "type": "location",
+      "location": "Domlur"
+    },
+    {
+      "feature": "location::HRBR Layout",
+      "label": "Location: HRBR Layout",
+      "weight": 20.8116,
+      "abs_weight": 20.8116,
+      "type": "location",
+      "location": "HRBR Layout"
+    },
+    {
+      "feature": "location::Cox Town",
+      "label": "Location: Cox Town",
+      "weight": 20.3018,
+      "abs_weight": 20.3018,
+      "type": "location",
+      "location": "Cox Town"
+    }
+  ],
+  "top_negative_locations": [
+    {
+      "feature": "location::Chikka Tirupathi",
+      "label": "Location: Chikka Tirupathi",
+      "weight": -119.2441,
+      "abs_weight": 119.2441,
+      "type": "location",
+      "location": "Chikka Tirupathi"
+    },
+    {
+      "feature": "location::Munnekollal",
+      "label": "Location: Munnekollal",
+      "weight": -49.6566,
+      "abs_weight": 49.6566,
+      "type": "location",
+      "location": "Munnekollal"
+    },
+    {
+      "feature": "location::ITPL",
+      "label": "Location: ITPL",
+      "weight": -47.5464,
+      "abs_weight": 47.5464,
+      "type": "location",
+      "location": "ITPL"
+    },
+    {
+      "feature": "location::Kalyan nagar",
+      "label": "Location: Kalyan nagar",
+      "weight": -45.8786,
+      "abs_weight": 45.8786,
+      "type": "location",
+      "location": "Kalyan nagar"
+    },
+    {
+      "feature": "location::Kadugodi",
+      "label": "Location: Kadugodi",
+      "weight": -45.291,
+      "abs_weight": 45.291,
+      "type": "location",
+      "location": "Kadugodi"
+    },
+    {
+      "feature": "location::Margondanahalli",
+      "label": "Location: Margondanahalli",
+      "weight": -45.0779,
+      "abs_weight": 45.0779,
+      "type": "location",
+      "location": "Margondanahalli"
+    },
+    {
+      "feature": "location::Old Madras Road",
+      "label": "Location: Old Madras Road",
+      "weight": -44.3162,
+      "abs_weight": 44.3162,
+      "type": "location",
+      "location": "Old Madras Road"
+    },
+    {
+      "feature": "location::Sarjapur",
+      "label": "Location: Sarjapur",
+      "weight": -43.9219,
+      "abs_weight": 43.9219,
+      "type": "location",
+      "location": "Sarjapur"
+    },
+    {
+      "feature": "location::Sarjapura - Attibele Road",
+      "label": "Location: Sarjapura - Attibele Road",
+      "weight": -42.9694,
+      "abs_weight": 42.9694,
+      "type": "location",
+      "location": "Sarjapura - Attibele Road"
+    },
+    {
+      "feature": "location::Gubbalala",
+      "label": "Location: Gubbalala",
+      "weight": -42.1179,
+      "abs_weight": 42.1179,
+      "type": "location",
+      "location": "Gubbalala"
+    },
+    {
+      "feature": "location::Anandapura",
+      "label": "Location: Anandapura",
+      "weight": -41.4692,
+      "abs_weight": 41.4692,
+      "type": "location",
+      "location": "Anandapura"
+    },
+    {
+      "feature": "location::TC Palaya",
+      "label": "Location: TC Palaya",
+      "weight": -41.0009,
+      "abs_weight": 41.0009,
+      "type": "location",
+      "location": "TC Palaya"
+    }
+  ],
+  "loss_curve": [
+    {
+      "iteration": 1,
+      "train_mse": 11519.66,
+      "val_mse": 7377.14,
+      "train_rmse": 107.33
+    },
+    {
+      "iteration": 100,
+      "train_mse": 4076.62,
+      "val_mse": 4383.83,
+      "train_rmse": 63.85
+    },
+    {
+      "iteration": 200,
+      "train_mse": 4001.67,
+      "val_mse": 4289.17,
+      "train_rmse": 63.26
+    },
+    {
+      "iteration": 300,
+      "train_mse": 3951.07,
+      "val_mse": 4232.2,
+      "train_rmse": 62.86
+    },
+    {
+      "iteration": 400,
+      "train_mse": 3912.82,
+      "val_mse": 4191.34,
+      "train_rmse": 62.55
+    },
+    {
+      "iteration": 500,
+      "train_mse": 3882.92,
+      "val_mse": 4160.4,
+      "train_rmse": 62.31
+    },
+    {
+      "iteration": 600,
+      "train_mse": 3859.03,
+      "val_mse": 4136.3,
+      "train_rmse": 62.12
+    },
+    {
+      "iteration": 700,
+      "train_mse": 3839.55,
+      "val_mse": 4117.13,
+      "train_rmse": 61.96
+    },
+    {
+      "iteration": 800,
+      "train_mse": 3823.39,
+      "val_mse": 4101.61,
+      "train_rmse": 61.83
+    },
+    {
+      "iteration": 900,
+      "train_mse": 3809.76,
+      "val_mse": 4088.84,
+      "train_rmse": 61.72
+    },
+    {
+      "iteration": 1000,
+      "train_mse": 3798.12,
+      "val_mse": 4078.18,
+      "train_rmse": 61.63
+    },
+    {
+      "iteration": 1100,
+      "train_mse": 3788.04,
+      "val_mse": 4069.16,
+      "train_rmse": 61.55
+    },
+    {
+      "iteration": 1200,
+      "train_mse": 3779.22,
+      "val_mse": 4061.45,
+      "train_rmse": 61.48
+    },
+    {
+      "iteration": 1300,
+      "train_mse": 3771.43,
+      "val_mse": 4054.79,
+      "train_rmse": 61.41
+    },
+    {
+      "iteration": 1400,
+      "train_mse": 3764.48,
+      "val_mse": 4048.98,
+      "train_rmse": 61.36
+    },
+    {
+      "iteration": 1500,
+      "train_mse": 3758.24,
+      "val_mse": 4043.89,
+      "train_rmse": 61.3
+    },
+    {
+      "iteration": 1600,
+      "train_mse": 3752.61,
+      "val_mse": 4039.39,
+      "train_rmse": 61.26
+    },
+    {
+      "iteration": 1700,
+      "train_mse": 3747.49,
+      "val_mse": 4035.39,
+      "train_rmse": 61.22
+    },
+    {
+      "iteration": 1800,
+      "train_mse": 3742.82,
+      "val_mse": 4031.83,
+      "train_rmse": 61.18
+    },
+    {
+      "iteration": 1900,
+      "train_mse": 3738.54,
+      "val_mse": 4028.64,
+      "train_rmse": 61.14
+    },
+    {
+      "iteration": 2000,
+      "train_mse": 3734.6,
+      "val_mse": 4025.78,
+      "train_rmse": 61.11
+    },
+    {
+      "iteration": 2100,
+      "train_mse": 3730.97,
+      "val_mse": 4023.2,
+      "train_rmse": 61.08
+    },
+    {
+      "iteration": 2200,
+      "train_mse": 3727.6,
+      "val_mse": 4020.87,
+      "train_rmse": 61.05
+    },
+    {
+      "iteration": 2300,
+      "train_mse": 3724.48,
+      "val_mse": 4018.77,
+      "train_rmse": 61.03
+    },
+    {
+      "iteration": 2400,
+      "train_mse": 3721.58,
+      "val_mse": 4016.87,
+      "train_rmse": 61.0
+    },
+    {
+      "iteration": 2500,
+      "train_mse": 3718.87,
+      "val_mse": 4015.14,
+      "train_rmse": 60.98
+    },
+    {
+      "iteration": 2600,
+      "train_mse": 3716.35,
+      "val_mse": 4013.58,
+      "train_rmse": 60.96
+    },
+    {
+      "iteration": 2700,
+      "train_mse": 3713.99,
+      "val_mse": 4012.16,
+      "train_rmse": 60.94
+    },
+    {
+      "iteration": 2800,
+      "train_mse": 3711.77,
+      "val_mse": 4010.87,
+      "train_rmse": 60.92
+    },
+    {
+      "iteration": 2900,
+      "train_mse": 3709.7,
+      "val_mse": 4009.7,
+      "train_rmse": 60.91
+    },
+    {
+      "iteration": 3000,
+      "train_mse": 3707.75,
+      "val_mse": 4008.63,
+      "train_rmse": 60.89
+    },
+    {
+      "iteration": 3100,
+      "train_mse": 3705.92,
+      "val_mse": 4007.67,
+      "train_rmse": 60.88
+    },
+    {
+      "iteration": 3200,
+      "train_mse": 3704.19,
+      "val_mse": 4006.79,
+      "train_rmse": 60.86
+    },
+    {
+      "iteration": 3300,
+      "train_mse": 3702.56,
+      "val_mse": 4005.99,
+      "train_rmse": 60.85
+    },
+    {
+      "iteration": 3400,
+      "train_mse": 3701.03,
+      "val_mse": 4005.27,
+      "train_rmse": 60.84
+    },
+    {
+      "iteration": 3500,
+      "train_mse": 3699.58,
+      "val_mse": 4004.61,
+      "train_rmse": 60.82
+    },
+    {
+      "iteration": 3600,
+      "train_mse": 3698.21,
+      "val_mse": 4004.01,
+      "train_rmse": 60.81
+    },
+    {
+      "iteration": 3700,
+      "train_mse": 3696.91,
+      "val_mse": 4003.47,
+      "train_rmse": 60.8
+    },
+    {
+      "iteration": 3800,
+      "train_mse": 3695.69,
+      "val_mse": 4002.98,
+      "train_rmse": 60.79
+    },
+    {
+      "iteration": 3900,
+      "train_mse": 3694.53,
+      "val_mse": 4002.53,
+      "train_rmse": 60.78
+    },
+    {
+      "iteration": 4000,
+      "train_mse": 3693.43,
+      "val_mse": 4002.13,
+      "train_rmse": 60.77
+    },
+    {
+      "iteration": 4100,
+      "train_mse": 3692.38,
+      "val_mse": 4001.77,
+      "train_rmse": 60.77
+    },
+    {
+      "iteration": 4200,
+      "train_mse": 3691.39,
+      "val_mse": 4001.45,
+      "train_rmse": 60.76
+    },
+    {
+      "iteration": 4300,
+      "train_mse": 3690.45,
+      "val_mse": 4001.15,
+      "train_rmse": 60.75
+    },
+    {
+      "iteration": 4400,
+      "train_mse": 3689.55,
+      "val_mse": 4000.89,
+      "train_rmse": 60.74
+    },
+    {
+      "iteration": 4500,
+      "train_mse": 3688.7,
+      "val_mse": 4000.66,
+      "train_rmse": 60.73
+    },
+    {
+      "iteration": 4600,
+      "train_mse": 3687.89,
+      "val_mse": 4000.45,
+      "train_rmse": 60.73
+    },
+    {
+      "iteration": 4700,
+      "train_mse": 3687.12,
+      "val_mse": 4000.26,
+      "train_rmse": 60.72
+    },
+    {
+      "iteration": 4800,
+      "train_mse": 3686.38,
+      "val_mse": 4000.1,
+      "train_rmse": 60.72
+    },
+    {
+      "iteration": 4900,
+      "train_mse": 3685.68,
+      "val_mse": 3999.95,
+      "train_rmse": 60.71
+    },
+    {
+      "iteration": 5000,
+      "train_mse": 3685.02,
+      "val_mse": 3999.82,
+      "train_rmse": 60.7
+    },
+    {
+      "iteration": 5100,
+      "train_mse": 3684.38,
+      "val_mse": 3999.71,
+      "train_rmse": 60.7
+    },
+    {
+      "iteration": 5200,
+      "train_mse": 3683.77,
+      "val_mse": 3999.62,
+      "train_rmse": 60.69
+    },
+    {
+      "iteration": 5300,
+      "train_mse": 3683.19,
+      "val_mse": 3999.53,
+      "train_rmse": 60.69
+    },
+    {
+      "iteration": 5400,
+      "train_mse": 3682.64,
+      "val_mse": 3999.46,
+      "train_rmse": 60.68
+    },
+    {
+      "iteration": 5500,
+      "train_mse": 3682.11,
+      "val_mse": 3999.41,
+      "train_rmse": 60.68
+    },
+    {
+      "iteration": 5600,
+      "train_mse": 3681.6,
+      "val_mse": 3999.36,
+      "train_rmse": 60.68
+    },
+    {
+      "iteration": 5700,
+      "train_mse": 3681.11,
+      "val_mse": 3999.32,
+      "train_rmse": 60.67
+    },
+    {
+      "iteration": 5800,
+      "train_mse": 3680.65,
+      "val_mse": 3999.29,
+      "train_rmse": 60.67
+    },
+    {
+      "iteration": 5900,
+      "train_mse": 3680.21,
+      "val_mse": 3999.27,
+      "train_rmse": 60.66
+    },
+    {
+      "iteration": 6000,
+      "train_mse": 3679.78,
+      "val_mse": 3999.26,
+      "train_rmse": 60.66
+    },
+    {
+      "iteration": 6100,
+      "train_mse": 3679.38,
+      "val_mse": 3999.25,
+      "train_rmse": 60.66
+    },
+    {
+      "iteration": 6200,
+      "train_mse": 3678.99,
+      "val_mse": 3999.25,
+      "train_rmse": 60.65
+    },
+    {
+      "iteration": 6300,
+      "train_mse": 3678.61,
+      "val_mse": 3999.25,
+      "train_rmse": 60.65
+    },
+    {
+      "iteration": 6400,
+      "train_mse": 3678.26,
+      "val_mse": 3999.26,
+      "train_rmse": 60.65
+    },
+    {
+      "iteration": 6500,
+      "train_mse": 3677.91,
+      "val_mse": 3999.27,
+      "train_rmse": 60.65
+    },
+    {
+      "iteration": 6600,
+      "train_mse": 3677.58,
+      "val_mse": 3999.29,
+      "train_rmse": 60.64
+    },
+    {
+      "iteration": 6700,
+      "train_mse": 3677.27,
+      "val_mse": 3999.31,
+      "train_rmse": 60.64
+    },
+    {
+      "iteration": 6800,
+      "train_mse": 3676.96,
+      "val_mse": 3999.34,
+      "train_rmse": 60.64
+    },
+    {
+      "iteration": 6900,
+      "train_mse": 3676.67,
+      "val_mse": 3999.37,
+      "train_rmse": 60.64
+    },
+    {
+      "iteration": 7000,
+      "train_mse": 3676.39,
+      "val_mse": 3999.4,
+      "train_rmse": 60.63
+    },
+    {
+      "iteration": 7100,
+      "train_mse": 3676.12,
+      "val_mse": 3999.43,
+      "train_rmse": 60.63
+    },
+    {
+      "iteration": 7200,
+      "train_mse": 3675.86,
+      "val_mse": 3999.46,
+      "train_rmse": 60.63
+    },
+    {
+      "iteration": 7300,
+      "train_mse": 3675.61,
+      "val_mse": 3999.5,
+      "train_rmse": 60.63
+    },
+    {
+      "iteration": 7400,
+      "train_mse": 3675.38,
+      "val_mse": 3999.54,
+      "train_rmse": 60.62
+    },
+    {
+      "iteration": 7500,
+      "train_mse": 3675.15,
+      "val_mse": 3999.58,
+      "train_rmse": 60.62
+    },
+    {
+      "iteration": 7600,
+      "train_mse": 3674.92,
+      "val_mse": 3999.62,
+      "train_rmse": 60.62
+    },
+    {
+      "iteration": 7700,
+      "train_mse": 3674.71,
+      "val_mse": 3999.66,
+      "train_rmse": 60.62
+    },
+    {
+      "iteration": 7800,
+      "train_mse": 3674.51,
+      "val_mse": 3999.7,
+      "train_rmse": 60.62
+    },
+    {
+      "iteration": 7900,
+      "train_mse": 3674.31,
+      "val_mse": 3999.75,
+      "train_rmse": 60.62
+    },
+    {
+      "iteration": 8000,
+      "train_mse": 3674.12,
+      "val_mse": 3999.79,
+      "train_rmse": 60.61
+    }
+  ],
+  "actual_vs_predicted": [
+    {
+      "location": "Ramamurthy Nagar",
+      "bhk": 2,
+      "sqft": 1100.0,
+      "actual": 68.0,
+      "predicted": 92.5,
+      "error": 24.5
+    },
+    {
+      "location": "Mysore Highway",
+      "bhk": 1,
+      "sqft": 535.0,
+      "actual": 35.0,
+      "predicted": 24.05,
+      "error": -10.95
+    },
+    {
+      "location": "Hebbal Kempapura",
+      "bhk": 2,
+      "sqft": 1485.0,
+      "actual": 132.0,
+      "predicted": 142.18,
+      "error": 10.18
+    },
+    {
+      "location": "Banashankari",
+      "bhk": 2,
+      "sqft": 1181.0,
+      "actual": 75.0,
+      "predicted": 66.55,
+      "error": -8.45
+    },
+    {
+      "location": "Kanakpura Road",
+      "bhk": 3,
+      "sqft": 1737.0,
+      "actual": 85.0,
+      "predicted": 92.23,
+      "error": 7.23
+    },
+    {
+      "location": "Subramanyapura",
+      "bhk": 2,
+      "sqft": 975.0,
+      "actual": 65.0,
+      "predicted": 48.72,
+      "error": -16.28
+    },
+    {
+      "location": "Akshaya Vana",
+      "bhk": 4,
+      "sqft": 4000.0,
+      "actual": 170.0,
+      "predicted": 341.12,
+      "error": 171.12
+    },
+    {
+      "location": "Rayasandra",
+      "bhk": 2,
+      "sqft": 1253.0,
+      "actual": 57.0,
+      "predicted": 63.4,
+      "error": 6.4
+    },
+    {
+      "location": "KR Puram",
+      "bhk": 3,
+      "sqft": 1752.0,
+      "actual": 145.0,
+      "predicted": 141.28,
+      "error": -3.72
+    },
+    {
+      "location": "Sarakki Nagar",
+      "bhk": 3,
+      "sqft": 2145.0,
+      "actual": 270.0,
+      "predicted": 174.91,
+      "error": -95.09
+    },
+    {
+      "location": "Sanne Amanikere",
+      "bhk": 2,
+      "sqft": 1185.0,
+      "actual": 38.0,
+      "predicted": 81.63,
+      "error": 43.63
+    },
+    {
+      "location": "Bommanahalli",
+      "bhk": 2,
+      "sqft": 1090.0,
+      "actual": 44.0,
+      "predicted": 45.6,
+      "error": 1.6
+    },
+    {
+      "location": "Hebbal",
+      "bhk": 3,
+      "sqft": 1430.0,
+      "actual": 85.0,
+      "predicted": 92.13,
+      "error": 7.13
+    },
+    {
+      "location": "CV Raman Nagar",
+      "bhk": 3,
+      "sqft": 1980.0,
+      "actual": 166.0,
+      "predicted": 144.67,
+      "error": -21.33
+    },
+    {
+      "location": "Hebbal",
+      "bhk": 2,
+      "sqft": 1162.0,
+      "actual": 59.0,
+      "predicted": 73.74,
+      "error": 14.74
+    },
+    {
+      "location": "Bannerghatta Road",
+      "bhk": 3,
+      "sqft": 1550.0,
+      "actual": 78.0,
+      "predicted": 75.5,
+      "error": -2.5
+    },
+    {
+      "location": "Hennur Road",
+      "bhk": 3,
+      "sqft": 1866.0,
+      "actual": 61.58,
+      "predicted": 118.58,
+      "error": 57.0
+    },
+    {
+      "location": "Gunjur Palya",
+      "bhk": 2,
+      "sqft": 1050.0,
+      "actual": 43.0,
+      "predicted": 67.62,
+      "error": 24.62
+    },
+    {
+      "location": "Kanakpura Road",
+      "bhk": 2,
+      "sqft": 2200.0,
+      "actual": 62.0,
+      "predicted": 161.04,
+      "error": 99.04
+    },
+    {
+      "location": "Anandapura",
+      "bhk": 2,
+      "sqft": 1200.0,
+      "actual": 58.0,
+      "predicted": 34.68,
+      "error": -23.32
+    },
+    {
+      "location": "Nanjappa Layout",
+      "bhk": 2,
+      "sqft": 1232.0,
+      "actual": 94.28,
+      "predicted": 86.84,
+      "error": -7.44
+    },
+    {
+      "location": "Ramamurthy Nagar",
+      "bhk": 1,
+      "sqft": 2400.0,
+      "actual": 48.0,
+      "predicted": 242.25,
+      "error": 194.25
+    },
+    {
+      "location": "Tumkur Road",
+      "bhk": 2,
+      "sqft": 1035.0,
+      "actual": 39.0,
+      "predicted": 63.23,
+      "error": 24.23
+    },
+    {
+      "location": "Indira Nagar",
+      "bhk": 3,
+      "sqft": 1440.0,
+      "actual": 275.0,
+      "predicted": 191.58,
+      "error": -83.42
+    },
+    {
+      "location": "Doddanekundi",
+      "bhk": 3,
+      "sqft": 1760.0,
+      "actual": 176.0,
+      "predicted": 127.57,
+      "error": -48.43
+    },
+    {
+      "location": "Gottigere",
+      "bhk": 2,
+      "sqft": 1075.0,
+      "actual": 30.0,
+      "predicted": 39.52,
+      "error": 9.52
+    },
+    {
+      "location": "Hulimavu",
+      "bhk": 2,
+      "sqft": 1175.0,
+      "actual": 45.0,
+      "predicted": 59.0,
+      "error": 14.0
+    },
+    {
+      "location": "Sarjapur",
+      "bhk": 3,
+      "sqft": 1170.0,
+      "actual": 35.41,
+      "predicted": 20.95,
+      "error": -14.46
+    },
+    {
+      "location": "Balagere",
+      "bhk": 2,
+      "sqft": 1020.0,
+      "actual": 68.38,
+      "predicted": 63.5,
+      "error": -4.88
+    },
+    {
+      "location": "3rd Block Jayanagar",
+      "bhk": 3,
+      "sqft": 2150.0,
+      "actual": 240.0,
+      "predicted": 159.37,
+      "error": -80.63
+    },
+    {
+      "location": "Hebbal",
+      "bhk": 3,
+      "sqft": 3520.0,
+      "actual": 430.0,
+      "predicted": 302.06,
+      "error": -127.94
+    },
+    {
+      "location": "Raja Rajeshwari Nagar",
+      "bhk": 3,
+      "sqft": 1550.0,
+      "actual": 52.45,
+      "predicted": 70.29,
+      "error": 17.84
+    },
+    {
+      "location": "Babusapalaya",
+      "bhk": 2,
+      "sqft": 1200.0,
+      "actual": 105.0,
+      "predicted": 102.49,
+      "error": -2.51
+    },
+    {
+      "location": "Chandapura",
+      "bhk": 1,
+      "sqft": 645.0,
+      "actual": 16.45,
+      "predicted": 9.91,
+      "error": -6.54
+    },
+    {
+      "location": "Chamrajpet",
+      "bhk": 3,
+      "sqft": 1565.0,
+      "actual": 98.91,
+      "predicted": 98.75,
+      "error": -0.16
+    },
+    {
+      "location": "HOSUR MAIN ROAD",
+      "bhk": 2,
+      "sqft": 1464.0,
+      "actual": 56.0,
+      "predicted": 107.38,
+      "error": 51.38
+    },
+    {
+      "location": "Hegde Nagar",
+      "bhk": 3,
+      "sqft": 2162.0,
+      "actual": 129.0,
+      "predicted": 155.87,
+      "error": 26.87
+    },
+    {
+      "location": "Malleshwaram",
+      "bhk": 3,
+      "sqft": 2475.0,
+      "actual": 332.0,
+      "predicted": 281.05,
+      "error": -50.95
+    },
+    {
+      "location": "Doddaballapur",
+      "bhk": 3,
+      "sqft": 2400.0,
+      "actual": 250.0,
+      "predicted": 241.5,
+      "error": -8.5
+    },
+    {
+      "location": "Sarjapur",
+      "bhk": 2,
+      "sqft": 1205.0,
+      "actual": 29.0,
+      "predicted": 36.1,
+      "error": 7.1
+    },
+    {
+      "location": "Budigere",
+      "bhk": 2,
+      "sqft": 1139.0,
+      "actual": 56.85,
+      "predicted": 49.45,
+      "error": -7.4
+    },
+    {
+      "location": "Bannerghatta Road",
+      "bhk": 3,
+      "sqft": 1880.0,
+      "actual": 96.5,
+      "predicted": 110.35,
+      "error": 13.85
+    },
+    {
+      "location": "Kambipura",
+      "bhk": 3,
+      "sqft": 1082.0,
+      "actual": 45.5,
+      "predicted": 48.29,
+      "error": 2.79
+    },
+    {
+      "location": "Banashankari Stage II",
+      "bhk": 3,
+      "sqft": 2400.0,
+      "actual": 300.0,
+      "predicted": 235.98,
+      "error": -64.02
+    },
+    {
+      "location": "New Gurappana Palya",
+      "bhk": 3,
+      "sqft": 2000.0,
+      "actual": 130.0,
+      "predicted": 154.72,
+      "error": 24.72
+    },
+    {
+      "location": "Rayasandra",
+      "bhk": 3,
+      "sqft": 1199.0,
+      "actual": 48.5,
+      "predicted": 31.48,
+      "error": -17.02
+    },
+    {
+      "location": "Kanakpura Road",
+      "bhk": 1,
+      "sqft": 525.0,
+      "actual": 29.25,
+      "predicted": 4.84,
+      "error": -24.41
+    },
+    {
+      "location": "Whitefield",
+      "bhk": 3,
+      "sqft": 1500.0,
+      "actual": 71.0,
+      "predicted": 118.75,
+      "error": 47.75
+    },
+    {
+      "location": "Sri Balaji Krupa Layout",
+      "bhk": 4,
+      "sqft": 1750.0,
+      "actual": 263.0,
+      "predicted": 161.79,
+      "error": -101.21
+    },
+    {
+      "location": "Raja Rajeshwari Nagar",
+      "bhk": 2,
+      "sqft": 1240.0,
+      "actual": 42.04,
+      "predicted": 52.33,
+      "error": 10.29
+    },
+    {
+      "location": "Thigalarapalya",
+      "bhk": 3,
+      "sqft": 2215.0,
+      "actual": 160.0,
+      "predicted": 166.37,
+      "error": 6.37
+    },
+    {
+      "location": "Electronic City",
+      "bhk": 2,
+      "sqft": 880.0,
+      "actual": 19.0,
+      "predicted": 26.59,
+      "error": 7.59
+    },
+    {
+      "location": "7th Phase JP Nagar",
+      "bhk": 2,
+      "sqft": 1050.0,
+      "actual": 50.0,
+      "predicted": 60.43,
+      "error": 10.43
+    },
+    {
+      "location": "Yelenahalli",
+      "bhk": 2,
+      "sqft": 1200.0,
+      "actual": 46.17,
+      "predicted": 73.83,
+      "error": 27.66
+    },
+    {
+      "location": "BTM Layout 2nd Stage 1st Phase",
+      "bhk": 4,
+      "sqft": 2400.0,
+      "actual": 395.0,
+      "predicted": 231.08,
+      "error": -163.92
+    },
+    {
+      "location": "Kanakpura Road",
+      "bhk": 3,
+      "sqft": 1450.0,
+      "actual": 60.9,
+      "predicted": 71.31,
+      "error": 10.41
+    },
+    {
+      "location": "Cooke Town",
+      "bhk": 4,
+      "sqft": 3950.0,
+      "actual": 450.0,
+      "predicted": 397.86,
+      "error": -52.14
+    },
+    {
+      "location": "Veer Sandra",
+      "bhk": 4,
+      "sqft": 3000.0,
+      "actual": 264.0,
+      "predicted": 295.45,
+      "error": 31.45
+    },
+    {
+      "location": "Sarjapur Road",
+      "bhk": 3,
+      "sqft": 1254.0,
+      "actual": 38.0,
+      "predicted": 56.85,
+      "error": 18.85
+    },
+    {
+      "location": "Banashankari",
+      "bhk": 2,
+      "sqft": 1170.0,
+      "actual": 46.79,
+      "predicted": 64.23,
+      "error": 17.44
+    },
+    {
+      "location": "Kothanur",
+      "bhk": 3,
+      "sqft": 1790.0,
+      "actual": 120.0,
+      "predicted": 104.37,
+      "error": -15.63
+    },
+    {
+      "location": "Singasandra",
+      "bhk": 4,
+      "sqft": 3850.0,
+      "actual": 195.0,
+      "predicted": 307.54,
+      "error": 112.54
+    },
+    {
+      "location": "Haralur Road,",
+      "bhk": 4,
+      "sqft": 2597.0,
+      "actual": 189.0,
+      "predicted": 192.95,
+      "error": 3.95
+    },
+    {
+      "location": "KR Puram",
+      "bhk": 2,
+      "sqft": 1100.0,
+      "actual": 46.0,
+      "predicted": 30.08,
+      "error": -15.92
+    },
+    {
+      "location": "Chikkadunnasandra",
+      "bhk": 2,
+      "sqft": 1138.0,
+      "actual": 32.0,
+      "predicted": 80.63,
+      "error": 48.63
+    },
+    {
+      "location": "8th Phase JP Nagar",
+      "bhk": 1,
+      "sqft": 451.0,
+      "actual": 29.9,
+      "predicted": 0.49,
+      "error": -29.41
+    },
+    {
+      "location": "Basaveshwara Nagar Yelahanka",
+      "bhk": 3,
+      "sqft": 900.0,
+      "actual": 180.0,
+      "predicted": 86.29,
+      "error": -93.71
+    },
+    {
+      "location": "Kengeri",
+      "bhk": 2,
+      "sqft": 1200.0,
+      "actual": 42.0,
+      "predicted": 59.78,
+      "error": 17.78
+    },
+    {
+      "location": "Magadi Road",
+      "bhk": 2,
+      "sqft": 1350.0,
+      "actual": 100.0,
+      "predicted": 127.39,
+      "error": 27.39
+    },
+    {
+      "location": "Jakkuru Layout",
+      "bhk": 2,
+      "sqft": 1200.0,
+      "actual": 54.0,
+      "predicted": 80.66,
+      "error": 26.66
+    },
+    {
+      "location": "Whitefield",
+      "bhk": 4,
+      "sqft": 2990.0,
+      "actual": 198.0,
+      "predicted": 257.87,
+      "error": 59.87
+    },
+    {
+      "location": "R.T. Nagar",
+      "bhk": 2,
+      "sqft": 1080.0,
+      "actual": 48.0,
+      "predicted": 81.69,
+      "error": 33.69
+    },
+    {
+      "location": "Sarjapur Road",
+      "bhk": 4,
+      "sqft": 4395.0,
+      "actual": 242.0,
+      "predicted": 372.13,
+      "error": 130.13
+    },
+    {
+      "location": "Uttarahalli",
+      "bhk": 3,
+      "sqft": 1310.0,
+      "actual": 85.0,
+      "predicted": 48.84,
+      "error": -36.16
+    },
+    {
+      "location": "Hommadevanahalli",
+      "bhk": 2,
+      "sqft": 927.0,
+      "actual": 50.0,
+      "predicted": 56.28,
+      "error": 6.28
+    },
+    {
+      "location": "Rachenahalli",
+      "bhk": 1,
+      "sqft": 690.0,
+      "actual": 39.8,
+      "predicted": 26.53,
+      "error": -13.27
+    },
+    {
+      "location": "Kammasandra",
+      "bhk": 2,
+      "sqft": 1080.0,
+      "actual": 31.99,
+      "predicted": 41.97,
+      "error": 9.98
+    },
+    {
+      "location": "Hebbal",
+      "bhk": 4,
+      "sqft": 4225.0,
+      "actual": 359.0,
+      "predicted": 380.76,
+      "error": 21.76
+    },
+    {
+      "location": "Kumara Park",
+      "bhk": 2,
+      "sqft": 1200.0,
+      "actual": 75.0,
+      "predicted": 82.3,
+      "error": 7.3
+    },
+    {
+      "location": "Haralur Road",
+      "bhk": 3,
+      "sqft": 2475.0,
+      "actual": 130.0,
+      "predicted": 180.17,
+      "error": 50.17
+    },
+    {
+      "location": "Binny Pete",
+      "bhk": 3,
+      "sqft": 1755.0,
+      "actual": 122.0,
+      "predicted": 142.39,
+      "error": 20.39
+    },
+    {
+      "location": "Doddagubbi",
+      "bhk": 4,
+      "sqft": 1200.0,
+      "actual": 85.0,
+      "predicted": 103.95,
+      "error": 18.95
+    },
+    {
+      "location": "Indira Nagar",
+      "bhk": 4,
+      "sqft": 3200.0,
+      "actual": 440.0,
+      "predicted": 314.93,
+      "error": -125.07
+    },
+    {
+      "location": "Lingadheeranahalli",
+      "bhk": 3,
+      "sqft": 1521.0,
+      "actual": 94.71,
+      "predicted": 97.3,
+      "error": 2.59
+    },
+    {
+      "location": "Electronic City",
+      "bhk": 2,
+      "sqft": 1128.0,
+      "actual": 63.5,
+      "predicted": 55.59,
+      "error": -7.91
+    },
+    {
+      "location": "Harlur",
+      "bhk": 3,
+      "sqft": 1749.0,
+      "actual": 120.0,
+      "predicted": 110.8,
+      "error": -9.2
+    },
+    {
+      "location": "Tumkur Road",
+      "bhk": 3,
+      "sqft": 1500.0,
+      "actual": 95.0,
+      "predicted": 96.4,
+      "error": 1.4
+    },
+    {
+      "location": "Vishveshwarya Layout",
+      "bhk": 7,
+      "sqft": 4000.0,
+      "actual": 225.0,
+      "predicted": 307.08,
+      "error": 82.08
+    },
+    {
+      "location": "CQAL Layout",
+      "bhk": 3,
+      "sqft": 1200.0,
+      "actual": 75.0,
+      "predicted": 61.51,
+      "error": -13.49
+    },
+    {
+      "location": "Basapura",
+      "bhk": 3,
+      "sqft": 1294.0,
+      "actual": 52.0,
+      "predicted": 75.15,
+      "error": 23.15
+    },
+    {
+      "location": "Thanisandra",
+      "bhk": 3,
+      "sqft": 1880.0,
+      "actual": 120.0,
+      "predicted": 115.32,
+      "error": -4.68
+    },
+    {
+      "location": "Uttarahalli",
+      "bhk": 3,
+      "sqft": 1590.0,
+      "actual": 58.0,
+      "predicted": 81.61,
+      "error": 23.61
+    },
+    {
+      "location": "Rayasandra",
+      "bhk": 3,
+      "sqft": 1639.0,
+      "actual": 83.0,
+      "predicted": 90.79,
+      "error": 7.79
+    },
+    {
+      "location": "HBR Layout",
+      "bhk": 4,
+      "sqft": 1200.0,
+      "actual": 115.0,
+      "predicted": 108.93,
+      "error": -6.07
+    },
+    {
+      "location": "Maruthi Sevanagar",
+      "bhk": 4,
+      "sqft": 2100.0,
+      "actual": 210.0,
+      "predicted": 149.71,
+      "error": -60.29
+    },
+    {
+      "location": "Raja Rajeshwari Nagar",
+      "bhk": 2,
+      "sqft": 1141.0,
+      "actual": 60.0,
+      "predicted": 37.37,
+      "error": -22.63
+    },
+    {
+      "location": "TC Palaya",
+      "bhk": 1,
+      "sqft": 1350.0,
+      "actual": 55.0,
+      "predicted": 118.01,
+      "error": 63.01
+    },
+    {
+      "location": "Begur",
+      "bhk": 3,
+      "sqft": 1475.0,
+      "actual": 74.0,
+      "predicted": 88.6,
+      "error": 14.6
+    },
+    {
+      "location": "Bommanahalli",
+      "bhk": 3,
+      "sqft": 1250.0,
+      "actual": 39.0,
+      "predicted": 56.19,
+      "error": 17.19
+    },
+    {
+      "location": "Nehru Nagar",
+      "bhk": 3,
+      "sqft": 1674.0,
+      "actual": 90.0,
+      "predicted": 119.65,
+      "error": 29.65
+    },
+    {
+      "location": "Whitefield",
+      "bhk": 3,
+      "sqft": 1910.0,
+      "actual": 161.0,
+      "predicted": 114.06,
+      "error": -46.94
+    },
+    {
+      "location": "Kengeri",
+      "bhk": 2,
+      "sqft": 726.0,
+      "actual": 35.0,
+      "predicted": 14.85,
+      "error": -20.15
+    },
+    {
+      "location": "Kaverappa Layout",
+      "bhk": 2,
+      "sqft": 1265.0,
+      "actual": 70.0,
+      "predicted": 88.92,
+      "error": 18.92
+    },
+    {
+      "location": "Badrappa Layout",
+      "bhk": 2,
+      "sqft": 1500.0,
+      "actual": 88.0,
+      "predicted": 111.18,
+      "error": 23.18
+    },
+    {
+      "location": "Sector 7 HSR Layout",
+      "bhk": 2,
+      "sqft": 1162.0,
+      "actual": 98.77,
+      "predicted": 75.48,
+      "error": -23.29
+    },
+    {
+      "location": "Hennur Road",
+      "bhk": 2,
+      "sqft": 1232.0,
+      "actual": 69.6,
+      "predicted": 70.77,
+      "error": 1.17
+    },
+    {
+      "location": "Sanjay nagar",
+      "bhk": 2,
+      "sqft": 1150.0,
+      "actual": 70.0,
+      "predicted": 70.86,
+      "error": 0.86
+    },
+    {
+      "location": "Bannerghatta Road",
+      "bhk": 3,
+      "sqft": 1650.0,
+      "actual": 122.0,
+      "predicted": 86.06,
+      "error": -35.94
+    },
+    {
+      "location": "Hebbal",
+      "bhk": 3,
+      "sqft": 1645.0,
+      "actual": 117.0,
+      "predicted": 113.68,
+      "error": -3.32
+    },
+    {
+      "location": "Electronic City Phase II",
+      "bhk": 3,
+      "sqft": 1310.0,
+      "actual": 37.83,
+      "predicted": 44.5,
+      "error": 6.67
+    },
+    {
+      "location": "Mahadevpura",
+      "bhk": 2,
+      "sqft": 1438.0,
+      "actual": 89.0,
+      "predicted": 84.97,
+      "error": -4.03
+    },
+    {
+      "location": "Jalahalli West",
+      "bhk": 2,
+      "sqft": 1250.0,
+      "actual": 62.0,
+      "predicted": 88.74,
+      "error": 26.74
+    },
+    {
+      "location": "Begur Road",
+      "bhk": 3,
+      "sqft": 1634.0,
+      "actual": 83.33,
+      "predicted": 79.9,
+      "error": -3.43
+    },
+    {
+      "location": "Electronic City",
+      "bhk": 3,
+      "sqft": 1220.0,
+      "actual": 35.24,
+      "predicted": 36.77,
+      "error": 1.53
+    },
+    {
+      "location": "Kasturi Nagar",
+      "bhk": 3,
+      "sqft": 1925.0,
+      "actual": 125.0,
+      "predicted": 140.49,
+      "error": 15.49
+    },
+    {
+      "location": "Banashankari",
+      "bhk": 2,
+      "sqft": 1330.0,
+      "actual": 78.0,
+      "predicted": 82.29,
+      "error": 4.29
+    },
+    {
+      "location": "Hoodi",
+      "bhk": 3,
+      "sqft": 1545.0,
+      "actual": 68.75,
+      "predicted": 93.87,
+      "error": 25.12
+    },
+    {
+      "location": "Thubarahalli",
+      "bhk": 3,
+      "sqft": 1540.0,
+      "actual": 90.0,
+      "predicted": 76.71,
+      "error": -13.29
+    },
+    {
+      "location": "Chandra Layout",
+      "bhk": 3,
+      "sqft": 1600.0,
+      "actual": 130.0,
+      "predicted": 108.12,
+      "error": -21.88
+    },
+    {
+      "location": "Ashirvad Colony",
+      "bhk": 2,
+      "sqft": 1000.0,
+      "actual": 53.0,
+      "predicted": 56.42,
+      "error": 3.42
+    },
+    {
+      "location": "Jakkur",
+      "bhk": 4,
+      "sqft": 3181.0,
+      "actual": 260.5,
+      "predicted": 249.47,
+      "error": -11.03
+    },
+    {
+      "location": "Koramangala",
+      "bhk": 3,
+      "sqft": 1744.0,
+      "actual": 210.0,
+      "predicted": 180.0,
+      "error": -30.0
+    },
+    {
+      "location": "Rajankunte",
+      "bhk": 3,
+      "sqft": 3259.0,
+      "actual": 270.0,
+      "predicted": 333.37,
+      "error": 63.37
+    },
+    {
+      "location": "Chandapura",
+      "bhk": 2,
+      "sqft": 1025.0,
+      "actual": 27.68,
+      "predicted": 35.26,
+      "error": 7.58
+    },
+    {
+      "location": "Sultan Palaya",
+      "bhk": 2,
+      "sqft": 1009.0,
+      "actual": 65.0,
+      "predicted": 43.02,
+      "error": -21.98
+    },
+    {
+      "location": "Kumbena Agrahara",
+      "bhk": 2,
+      "sqft": 1180.0,
+      "actual": 50.0,
+      "predicted": 81.1,
+      "error": 31.1
+    },
+    {
+      "location": "Bannerghatta Road",
+      "bhk": 2,
+      "sqft": 1130.0,
+      "actual": 78.0,
+      "predicted": 44.77,
+      "error": -33.23
+    },
+    {
+      "location": "Old Airport Road",
+      "bhk": 4,
+      "sqft": 2774.0,
+      "actual": 197.0,
+      "predicted": 218.27,
+      "error": 21.27
+    },
+    {
+      "location": "Sarjapur Road",
+      "bhk": 3,
+      "sqft": 2900.0,
+      "actual": 285.0,
+      "predicted": 274.7,
+      "error": -10.3
+    },
+    {
+      "location": "Whitefield",
+      "bhk": 2,
+      "sqft": 1125.0,
+      "actual": 45.0,
+      "predicted": 39.12,
+      "error": -5.88
+    },
+    {
+      "location": "Rajaji Nagar",
+      "bhk": 5,
+      "sqft": 2400.0,
+      "actual": 408.0,
+      "predicted": 332.87,
+      "error": -75.13
+    },
+    {
+      "location": "Basaveshwara Nagar",
+      "bhk": 2,
+      "sqft": 900.0,
+      "actual": 60.0,
+      "predicted": 43.3,
+      "error": -16.7
+    },
+    {
+      "location": "Varthur",
+      "bhk": 2,
+      "sqft": 1097.0,
+      "actual": 33.82,
+      "predicted": 43.47,
+      "error": 9.65
+    },
+    {
+      "location": "Sarjapur",
+      "bhk": 2,
+      "sqft": 913.0,
+      "actual": 36.0,
+      "predicted": 6.42,
+      "error": -29.58
+    },
+    {
+      "location": "Hennur Road",
+      "bhk": 3,
+      "sqft": 1586.0,
+      "actual": 93.94,
+      "predicted": 89.4,
+      "error": -4.54
+    },
+    {
+      "location": "Banashankari Stage VI",
+      "bhk": 4,
+      "sqft": 4800.0,
+      "actual": 190.0,
+      "predicted": 425.61,
+      "error": 235.61
+    },
+    {
+      "location": "JP Nagar",
+      "bhk": 2,
+      "sqft": 1152.0,
+      "actual": 34.56,
+      "predicted": 61.44,
+      "error": 26.88
+    },
+    {
+      "location": "Yelahanka",
+      "bhk": 1,
+      "sqft": 567.0,
+      "actual": 25.0,
+      "predicted": -1.59,
+      "error": -26.59
+    },
+    {
+      "location": "Anekal",
+      "bhk": 4,
+      "sqft": 1200.0,
+      "actual": 36.0,
+      "predicted": 60.74,
+      "error": 24.74
+    },
+    {
+      "location": "Yelahanka New Town",
+      "bhk": 2,
+      "sqft": 1290.0,
+      "actual": 70.0,
+      "predicted": 73.31,
+      "error": 3.31
+    },
+    {
+      "location": "Nehru Nagar",
+      "bhk": 2,
+      "sqft": 1100.0,
+      "actual": 50.0,
+      "predicted": 72.65,
+      "error": 22.65
+    },
+    {
+      "location": "Koramangala",
+      "bhk": 3,
+      "sqft": 1890.0,
+      "actual": 100.0,
+      "predicted": 186.7,
+      "error": 86.7
+    },
+    {
+      "location": "Akshaya Nagar",
+      "bhk": 3,
+      "sqft": 1435.0,
+      "actual": 53.0,
+      "predicted": 68.9,
+      "error": 15.9
+    },
+    {
+      "location": "Sanjay nagar",
+      "bhk": 2,
+      "sqft": 630.0,
+      "actual": 35.0,
+      "predicted": 10.43,
+      "error": -24.57
+    },
+    {
+      "location": "Hallehalli",
+      "bhk": 2,
+      "sqft": 1225.0,
+      "actual": 53.0,
+      "predicted": 82.14,
+      "error": 29.14
+    },
+    {
+      "location": "5th Block Hbr Layout",
+      "bhk": 4,
+      "sqft": 1200.0,
+      "actual": 205.0,
+      "predicted": 99.99,
+      "error": -105.01
+    },
+    {
+      "location": "8th Phase JP Nagar",
+      "bhk": 3,
+      "sqft": 1500.0,
+      "actual": 55.0,
+      "predicted": 73.38,
+      "error": 18.38
+    },
+    {
+      "location": "Rajaji Nagar",
+      "bhk": 4,
+      "sqft": 3300.0,
+      "actual": 600.0,
+      "predicted": 396.36,
+      "error": -203.64
+    },
+    {
+      "location": "2nd Stage Arekere Mico Layout",
+      "bhk": 3,
+      "sqft": 2095.0,
+      "actual": 142.0,
+      "predicted": 164.11,
+      "error": 22.11
+    },
+    {
+      "location": "Bull Temple Road",
+      "bhk": 3,
+      "sqft": 1350.0,
+      "actual": 140.0,
+      "predicted": 127.41,
+      "error": -12.59
+    },
+    {
+      "location": "Bommanahalli",
+      "bhk": 3,
+      "sqft": 1416.0,
+      "actual": 85.0,
+      "predicted": 68.22,
+      "error": -16.78
+    },
+    {
+      "location": "Amruthahalli",
+      "bhk": 2,
+      "sqft": 900.0,
+      "actual": 40.0,
+      "predicted": 39.29,
+      "error": -0.71
+    },
+    {
+      "location": "JP Nagar",
+      "bhk": 2,
+      "sqft": 1078.0,
+      "actual": 45.0,
+      "predicted": 43.99,
+      "error": -1.01
+    },
+    {
+      "location": "Sunder Ram Shetty Nagar",
+      "bhk": 3,
+      "sqft": 1480.0,
+      "actual": 74.0,
+      "predicted": 93.49,
+      "error": 19.49
+    },
+    {
+      "location": "Varthur",
+      "bhk": 3,
+      "sqft": 1520.0,
+      "actual": 61.0,
+      "predicted": 65.03,
+      "error": 4.03
+    },
+    {
+      "location": "4th Phase JP Nagar",
+      "bhk": 5,
+      "sqft": 2250.0,
+      "actual": 360.0,
+      "predicted": 198.41,
+      "error": -161.59
+    },
+    {
+      "location": "7th Phase JP Nagar",
+      "bhk": 2,
+      "sqft": 1070.0,
+      "actual": 42.79,
+      "predicted": 62.54,
+      "error": 19.75
+    },
+    {
+      "location": "Jakkur",
+      "bhk": 3,
+      "sqft": 1950.0,
+      "actual": 131.0,
+      "predicted": 133.09,
+      "error": 2.09
+    },
+    {
+      "location": "Hebbal",
+      "bhk": 2,
+      "sqft": 1175.0,
+      "actual": 54.05,
+      "predicted": 71.51,
+      "error": 17.46
+    },
+    {
+      "location": "Raghavendra Nagar",
+      "bhk": 2,
+      "sqft": 1175.0,
+      "actual": 48.27,
+      "predicted": 76.86,
+      "error": 28.59
+    },
+    {
+      "location": "CV Raman Nagar",
+      "bhk": 2,
+      "sqft": 1028.0,
+      "actual": 49.0,
+      "predicted": 42.36,
+      "error": -6.64
+    },
+    {
+      "location": "Peenya",
+      "bhk": 3,
+      "sqft": 1870.0,
+      "actual": 110.0,
+      "predicted": 133.52,
+      "error": 23.52
+    },
+    {
+      "location": "Meenakunte",
+      "bhk": 4,
+      "sqft": 4111.0,
+      "actual": 250.0,
+      "predicted": 411.13,
+      "error": 161.13
+    },
+    {
+      "location": "Koramangala",
+      "bhk": 3,
+      "sqft": 1745.0,
+      "actual": 98.0,
+      "predicted": 167.76,
+      "error": 69.76
+    },
+    {
+      "location": "Sarjapur Road",
+      "bhk": 3,
+      "sqft": 984.0,
+      "actual": 140.0,
+      "predicted": 25.52,
+      "error": -114.48
+    },
+    {
+      "location": "Hennur Road",
+      "bhk": 3,
+      "sqft": 2182.0,
+      "actual": 72.04,
+      "predicted": 156.31,
+      "error": 84.27
+    },
+    {
+      "location": "Devanahalli",
+      "bhk": 1,
+      "sqft": 1020.0,
+      "actual": 49.87,
+      "predicted": 57.97,
+      "error": 8.1
+    },
+    {
+      "location": "Gunjur",
+      "bhk": 3,
+      "sqft": 2132.0,
+      "actual": 80.0,
+      "predicted": 133.98,
+      "error": 53.98
+    },
+    {
+      "location": "Sector 1 HSR Layout",
+      "bhk": 1,
+      "sqft": 6000.0,
+      "actual": 276.0,
+      "predicted": 601.19,
+      "error": 325.19
+    },
+    {
+      "location": "Kamala Nagar",
+      "bhk": 3,
+      "sqft": 2800.0,
+      "actual": 400.0,
+      "predicted": 283.74,
+      "error": -116.26
+    },
+    {
+      "location": "Sahakara Nagar",
+      "bhk": 2,
+      "sqft": 1150.0,
+      "actual": 54.0,
+      "predicted": 66.41,
+      "error": 12.41
+    },
+    {
+      "location": "Hebbal Kempapura",
+      "bhk": 3,
+      "sqft": 2900.0,
+      "actual": 300.0,
+      "predicted": 279.15,
+      "error": -20.85
+    },
+    {
+      "location": "Ngef Layout",
+      "bhk": 3,
+      "sqft": 1415.0,
+      "actual": 78.0,
+      "predicted": 87.42,
+      "error": 9.42
+    },
+    {
+      "location": "Bellandur",
+      "bhk": 3,
+      "sqft": 1138.0,
+      "actual": 128.0,
+      "predicted": 44.23,
+      "error": -83.77
+    },
+    {
+      "location": "Kothanur",
+      "bhk": 2,
+      "sqft": 1075.0,
+      "actual": 53.0,
+      "predicted": 41.57,
+      "error": -11.43
+    },
+    {
+      "location": "Bellandur",
+      "bhk": 2,
+      "sqft": 1250.0,
+      "actual": 76.0,
+      "predicted": 68.03,
+      "error": -7.97
+    },
+    {
+      "location": "Doddanakundi Industrial Area 2",
+      "bhk": 3,
+      "sqft": 1768.0,
+      "actual": 95.0,
+      "predicted": 119.03,
+      "error": 24.03
+    },
+    {
+      "location": "Electronic City",
+      "bhk": 2,
+      "sqft": 1070.0,
+      "actual": 55.0,
+      "predicted": 49.46,
+      "error": -5.54
+    },
+    {
+      "location": "Whitefield",
+      "bhk": 5,
+      "sqft": 1500.0,
+      "actual": 155.0,
+      "predicted": 90.74,
+      "error": -64.26
+    },
+    {
+      "location": "Frazer Town",
+      "bhk": 4,
+      "sqft": 3436.0,
+      "actual": 341.0,
+      "predicted": 323.59,
+      "error": -17.41
+    },
+    {
+      "location": "JP Nagar",
+      "bhk": 2,
+      "sqft": 1100.0,
+      "actual": 70.0,
+      "predicted": 51.98,
+      "error": -18.02
+    },
+    {
+      "location": "Sonnenahalli",
+      "bhk": 2,
+      "sqft": 1268.0,
+      "actual": 58.0,
+      "predicted": 74.91,
+      "error": 16.91
+    },
+    {
+      "location": "9th Phase JP Nagar",
+      "bhk": 2,
+      "sqft": 835.0,
+      "actual": 37.0,
+      "predicted": 19.39,
+      "error": -17.61
+    },
+    {
+      "location": "Sarjapur Road",
+      "bhk": 1,
+      "sqft": 615.0,
+      "actual": 17.84,
+      "predicted": 18.93,
+      "error": 1.09
+    },
+    {
+      "location": "Hebbal",
+      "bhk": 4,
+      "sqft": 3067.0,
+      "actual": 230.0,
+      "predicted": 250.23,
+      "error": 20.23
+    },
+    {
+      "location": "Sarjapur Road",
+      "bhk": 4,
+      "sqft": 2425.0,
+      "actual": 195.0,
+      "predicted": 169.6,
+      "error": -25.4
+    },
+    {
+      "location": "Whitefield",
+      "bhk": 4,
+      "sqft": 2856.0,
+      "actual": 157.5,
+      "predicted": 209.84,
+      "error": 52.34
+    },
+    {
+      "location": "Yelahanka",
+      "bhk": 3,
+      "sqft": 1650.0,
+      "actual": 105.0,
+      "predicted": 83.22,
+      "error": -21.78
+    },
+    {
+      "location": "Raghuvanahalli",
+      "bhk": 3,
+      "sqft": 1440.0,
+      "actual": 65.8,
+      "predicted": 85.55,
+      "error": 19.75
+    },
+    {
+      "location": "Sarjapur Road",
+      "bhk": 3,
+      "sqft": 1846.0,
+      "actual": 155.0,
+      "predicted": 116.56,
+      "error": -38.44
+    },
+    {
+      "location": "Kundalahalli",
+      "bhk": 2,
+      "sqft": 1065.0,
+      "actual": 70.0,
+      "predicted": 57.48,
+      "error": -12.52
+    },
+    {
+      "location": "Nagarbhavi",
+      "bhk": 2,
+      "sqft": 1190.0,
+      "actual": 63.0,
+      "predicted": 83.93,
+      "error": 20.93
+    },
+    {
+      "location": "HSR Layout",
+      "bhk": 3,
+      "sqft": 1430.0,
+      "actual": 65.0,
+      "predicted": 61.1,
+      "error": -3.9
+    },
+    {
+      "location": "Vignana Nagar",
+      "bhk": 2,
+      "sqft": 1000.0,
+      "actual": 35.0,
+      "predicted": 62.09,
+      "error": 27.09
+    },
+    {
+      "location": "Bellandur",
+      "bhk": 3,
+      "sqft": 1830.0,
+      "actual": 90.0,
+      "predicted": 114.5,
+      "error": 24.5
+    },
+    {
+      "location": "Queens Road",
+      "bhk": 3,
+      "sqft": 1405.0,
+      "actual": 169.0,
+      "predicted": 87.89,
+      "error": -81.11
+    },
+    {
+      "location": "Bannerghatta Road",
+      "bhk": 3,
+      "sqft": 1170.0,
+      "actual": 66.0,
+      "predicted": 32.16,
+      "error": -33.84
+    },
+    {
+      "location": "7th Phase JP Nagar",
+      "bhk": 3,
+      "sqft": 1370.0,
+      "actual": 54.79,
+      "predicted": 75.08,
+      "error": 20.29
+    },
+    {
+      "location": "Budigere",
+      "bhk": 2,
+      "sqft": 1153.0,
+      "actual": 56.55,
+      "predicted": 50.93,
+      "error": -5.62
+    },
+    {
+      "location": "Sarjapur Road",
+      "bhk": 2,
+      "sqft": 1115.0,
+      "actual": 50.0,
+      "predicted": 50.42,
+      "error": 0.42
+    },
+    {
+      "location": "Indra Nagar",
+      "bhk": 3,
+      "sqft": 1550.0,
+      "actual": 258.0,
+      "predicted": 105.64,
+      "error": -152.36
+    },
+    {
+      "location": "Kothanur",
+      "bhk": 6,
+      "sqft": 4000.0,
+      "actual": 150.0,
+      "predicted": 287.51,
+      "error": 137.51
+    },
+    {
+      "location": "Yelachenahalli",
+      "bhk": 3,
+      "sqft": 1330.0,
+      "actual": 73.5,
+      "predicted": 72.7,
+      "error": -0.8
+    },
+    {
+      "location": "Dasarahalli",
+      "bhk": 2,
+      "sqft": 1333.0,
+      "actual": 86.65,
+      "predicted": 82.66,
+      "error": -3.99
+    },
+    {
+      "location": "Devanahalli",
+      "bhk": 4,
+      "sqft": 2400.0,
+      "actual": 190.0,
+      "predicted": 209.42,
+      "error": 19.42
+    },
+    {
+      "location": "Begur Road",
+      "bhk": 3,
+      "sqft": 1615.0,
+      "actual": 60.0,
+      "predicted": 70.21,
+      "error": 10.21
+    },
+    {
+      "location": "AECS Layout",
+      "bhk": 3,
+      "sqft": 1800.0,
+      "actual": 65.0,
+      "predicted": 112.26,
+      "error": 47.26
+    },
+    {
+      "location": "Srirampuram",
+      "bhk": 3,
+      "sqft": 1485.0,
+      "actual": 156.0,
+      "predicted": 92.77,
+      "error": -63.23
+    },
+    {
+      "location": "Bannerghatta Road",
+      "bhk": 3,
+      "sqft": 1200.0,
+      "actual": 69.0,
+      "predicted": 34.17,
+      "error": -34.83
+    },
+    {
+      "location": "Whitefield",
+      "bhk": 4,
+      "sqft": 2444.0,
+      "actual": 145.0,
+      "predicted": 147.45,
+      "error": 2.45
+    },
+    {
+      "location": "Hennur Road",
+      "bhk": 3,
+      "sqft": 1482.0,
+      "actual": 68.9,
+      "predicted": 79.18,
+      "error": 10.28
+    },
+    {
+      "location": "Thanisandra",
+      "bhk": 2,
+      "sqft": 1265.0,
+      "actual": 85.0,
+      "predicted": 65.15,
+      "error": -19.85
+    },
+    {
+      "location": "Yelahanka",
+      "bhk": 2,
+      "sqft": 1100.0,
+      "actual": 70.0,
+      "predicted": 43.03,
+      "error": -26.97
+    },
+    {
+      "location": "HOSUR RMAIN ROAD",
+      "bhk": 3,
+      "sqft": 1464.0,
+      "actual": 56.0,
+      "predicted": 93.75,
+      "error": 37.75
+    },
+    {
+      "location": "Thubarahalli",
+      "bhk": 2,
+      "sqft": 1128.0,
+      "actual": 75.0,
+      "predicted": 53.65,
+      "error": -21.35
+    },
+    {
+      "location": "Arehalli",
+      "bhk": 3,
+      "sqft": 1400.0,
+      "actual": 55.0,
+      "predicted": 82.63,
+      "error": 27.63
+    },
+    {
+      "location": "Kudlu Gate",
+      "bhk": 3,
+      "sqft": 1335.0,
+      "actual": 89.0,
+      "predicted": 56.27,
+      "error": -32.73
+    },
+    {
+      "location": "Hennur Road",
+      "bhk": 4,
+      "sqft": 1880.0,
+      "actual": 154.0,
+      "predicted": 107.44,
+      "error": -46.56
+    },
+    {
+      "location": "Ardendale",
+      "bhk": 2,
+      "sqft": 1100.0,
+      "actual": 48.0,
+      "predicted": 47.34,
+      "error": -0.66
+    },
+    {
+      "location": "Doddakallasandra",
+      "bhk": 2,
+      "sqft": 1233.0,
+      "actual": 43.0,
+      "predicted": 77.31,
+      "error": 34.31
+    },
+    {
+      "location": "Brookefield",
+      "bhk": 3,
+      "sqft": 1595.0,
+      "actual": 75.0,
+      "predicted": 80.57,
+      "error": 5.57
+    },
+    {
+      "location": "Hebbal",
+      "bhk": 2,
+      "sqft": 1344.0,
+      "actual": 108.0,
+      "predicted": 93.87,
+      "error": -14.13
+    },
+    {
+      "location": "Uttarahalli",
+      "bhk": 3,
+      "sqft": 1360.0,
+      "actual": 47.59,
+      "predicted": 49.24,
+      "error": 1.65
+    },
+    {
+      "location": "Sarjapur Road",
+      "bhk": 2,
+      "sqft": 1300.0,
+      "actual": 60.0,
+      "predicted": 72.52,
+      "error": 12.52
+    },
+    {
+      "location": "Whitefield",
+      "bhk": 2,
+      "sqft": 1150.0,
+      "actual": 40.21,
+      "predicted": 46.52,
+      "error": 6.31
+    },
+    {
+      "location": "Begur Road",
+      "bhk": 2,
+      "sqft": 1160.0,
+      "actual": 42.92,
+      "predicted": 39.5,
+      "error": -3.42
+    },
+    {
+      "location": "Electronic City",
+      "bhk": 2,
+      "sqft": 1065.0,
+      "actual": 30.76,
+      "predicted": 39.55,
+      "error": 8.79
+    },
+    {
+      "location": "Upadhyaya Layout",
+      "bhk": 3,
+      "sqft": 1300.0,
+      "actual": 67.0,
+      "predicted": 67.56,
+      "error": 0.56
+    },
+    {
+      "location": "Kaggadasapura",
+      "bhk": 2,
+      "sqft": 1000.0,
+      "actual": 43.0,
+      "predicted": 31.73,
+      "error": -11.27
+    },
+    {
+      "location": "Banjara Layout",
+      "bhk": 3,
+      "sqft": 900.0,
+      "actual": 79.0,
+      "predicted": 83.09,
+      "error": 4.09
+    },
+    {
+      "location": "Uttarahalli",
+      "bhk": 3,
+      "sqft": 1265.0,
+      "actual": 65.0,
+      "predicted": 42.93,
+      "error": -22.07
+    },
+    {
+      "location": "Mysore Road",
+      "bhk": 2,
+      "sqft": 883.0,
+      "actual": 45.0,
+      "predicted": 38.25,
+      "error": -6.75
+    },
+    {
+      "location": "Electronic City",
+      "bhk": 2,
+      "sqft": 1096.0,
+      "actual": 39.0,
+      "predicted": 48.24,
+      "error": 9.24
+    },
+    {
+      "location": "Sanjay nagar",
+      "bhk": 3,
+      "sqft": 2400.0,
+      "actual": 310.0,
+      "predicted": 239.18,
+      "error": -70.82
+    },
+    {
+      "location": "Whitefield",
+      "bhk": 1,
+      "sqft": 524.0,
+      "actual": 29.0,
+      "predicted": -1.09,
+      "error": -30.09
+    },
+    {
+      "location": "HRBR Layout",
+      "bhk": 3,
+      "sqft": 1567.0,
+      "actual": 90.0,
+      "predicted": 124.28,
+      "error": 34.28
+    },
+    {
+      "location": "1st Phase JP Nagar",
+      "bhk": 2,
+      "sqft": 1566.0,
+      "actual": 180.0,
+      "predicted": 181.66,
+      "error": 1.66
+    },
+    {
+      "location": "Sampigehalli",
+      "bhk": 3,
+      "sqft": 1592.0,
+      "actual": 75.0,
+      "predicted": 115.44,
+      "error": 40.44
+    },
+    {
+      "location": "Kundalahalli",
+      "bhk": 2,
+      "sqft": 1120.0,
+      "actual": 53.76,
+      "predicted": 72.68,
+      "error": 18.92
+    },
+    {
+      "location": "Electronic City",
+      "bhk": 2,
+      "sqft": 1386.0,
+      "actual": 85.0,
+      "predicted": 74.35,
+      "error": -10.65
+    }
+  ],
+  "residual_histogram": [
+    {
+      "range": "-139 to -124",
+      "midpoint": -131.7,
+      "count": 14
+    },
+    {
+      "range": "-124 to -109",
+      "midpoint": -116.6,
+      "count": 12
+    },
+    {
+      "range": "-109 to -94",
+      "midpoint": -101.5,
+      "count": 20
+    },
+    {
+      "range": "-94 to -79",
+      "midpoint": -86.3,
+      "count": 21
+    },
+    {
+      "range": "-79 to -64",
+      "midpoint": -71.2,
+      "count": 25
+    },
+    {
+      "range": "-64 to -48",
+      "midpoint": -56.1,
+      "count": 64
+    },
+    {
+      "range": "-48 to -33",
+      "midpoint": -40.9,
+      "count": 129
+    },
+    {
+      "range": "-33 to -18",
+      "midpoint": -25.8,
+      "count": 328
+    },
+    {
+      "range": "-18 to -3",
+      "midpoint": -10.6,
+      "count": 552
+    },
+    {
+      "range": "-3 to 12",
+      "midpoint": 4.5,
+      "count": 587
+    },
+    {
+      "range": "12 to 27",
+      "midpoint": 19.6,
+      "count": 347
+    },
+    {
+      "range": "27 to 42",
+      "midpoint": 34.8,
+      "count": 133
+    },
+    {
+      "range": "42 to 57",
+      "midpoint": 49.9,
+      "count": 55
+    },
+    {
+      "range": "57 to 73",
+      "midpoint": 65.1,
+      "count": 34
+    },
+    {
+      "range": "73 to 88",
+      "midpoint": 80.2,
+      "count": 27
+    },
+    {
+      "range": "88 to 103",
+      "midpoint": 95.3,
+      "count": 28
+    },
+    {
+      "range": "103 to 118",
+      "midpoint": 110.5,
+      "count": 17
+    },
+    {
+      "range": "118 to 133",
+      "midpoint": 125.6,
+      "count": 12
+    },
+    {
+      "range": "133 to 148",
+      "midpoint": 140.7,
+      "count": 5
+    },
+    {
+      "range": "148 to 163",
+      "midpoint": 155.9,
+      "count": 10
+    },
+    {
+      "range": "163 to 179",
+      "midpoint": 171.0,
+      "count": 8
+    },
+    {
+      "range": "179 to 194",
+      "midpoint": 186.2,
+      "count": 4
+    },
+    {
+      "range": "194 to 209",
+      "midpoint": 201.3,
+      "count": 2
+    },
+    {
+      "range": "209 to 224",
+      "midpoint": 216.4,
+      "count": 3
+    }
+  ]
+}
